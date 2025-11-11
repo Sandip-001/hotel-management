@@ -116,8 +116,21 @@ const cameras = Array.from({ length: 8 }).map((_, i) => ({
   status: i % 3 === 0 ? "offline" : "recording",
 }));
 
-function StatCard({ label, value, prefix, suffix, delta }) {
+type StatCardProps = {
+  label: string;
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  delta: number;
+};
+
+const StatCard: React.FC<StatCardProps> = ({ label, value, prefix = "", suffix = "", delta }) => {
   const up = delta >= 0;
+  const progressValue = Math.min(
+    100,
+    Math.max(0, up ? 50 + delta * 5 : 50 - Math.abs(delta) * 5)
+  );
+
   return (
     <Card className="rounded-2xl shadow-sm">
       <CardHeader className="pb-2">
@@ -134,11 +147,11 @@ function StatCard({ label, value, prefix, suffix, delta }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Progress value={Math.min(100, Math.max(0, up ? 50 + delta * 5 : 50 - Math.abs(delta) * 5))} />
+        <Progress value={progressValue} />
       </CardContent>
     </Card>
   );
-}
+};
 
 function Header() {
   return (
